@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semangat Lomba Silat, Sayangkuu! 🥋❤️</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Fredoka (playful & rounded) & Plus Jakarta Sans (clean body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFF7ED',
+            terracotta: '#EA580C',
+            crimson: '#DC2626',
+            gold: '#F59E0B',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 45%, #FEE2E2 100%);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animasi karakter silat bergoyang */
+    @keyframes silatWobble {
+      0%, 100% { transform: rotate(-6deg) translateY(0px); }
+      25% { transform: rotate(6deg) translateY(-10px); }
+      50% { transform: rotate(-4deg) translateY(0px); }
+      75% { transform: rotate(5deg) translateY(-6px); }
+    }
+    .animate-silat {
+      display: inline-block;
+      animation: silatWobble 2.2s ease-in-out infinite;
+    }
+
+    /* Animasi floating emoji di background */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(10deg); }
+    }
+    .float-bg {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .float-bg-delay-1 { animation-delay: 1s; animation-duration: 6s; }
+    .float-bg-delay-2 { animation-delay: 2.2s; animation-duration: 5.5s; }
+    .float-bg-delay-3 { animation-delay: 0.5s; animation-duration: 7s; }
+
+    /* Transisi antar slide */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(20px) scale(0.97);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.active {
+      display: block;
+    }
+    .slide.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Animasi pop-in untuk item tips satu per satu */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-18px) scale(0.94);
+      }
+      70% {
+        transform: translateX(4px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    .tip-item {
+      opacity: 0;
+    }
+    .tip-item.show {
+      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Pulse lembut untuk tombol utama */
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 10px 25px -5px rgba(234, 88, 12, 0.45); }
+      50% { transform: scale(1.03); box-shadow: 0 15px 30px -5px rgba(220, 38, 38, 0.55); }
+    }
+    .btn-pulse {
+      animation: softPulse 2s ease-in-out infinite;
+    }
+
+    /* Tombol kabur smooth transition */
+    #runawayBtn {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.2s ease, left 0.2s ease;
+    }
+
+    /* Progress bar shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .power-bar-fill {
+      background: linear-gradient(90deg, #F59E0B, #EA580C, #DC2626, #F59E0B);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+      transition: width 0.4s ease-out;
+    }
+
+    /* Canvas confetti menutupi layar tanpa mengganggu klik */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #FDBA74; border-radius: 999px; }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-4 sm:p-6 select-none">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Dekorasi Emoji Melayang di Background -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40 text-3xl sm:text-5xl">
+    <span class="absolute top-8 left-6 float-bg">🥋</span>
+    <span class="absolute top-20 right-8 float-bg float-bg-delay-1">🥊</span>
+    <span class="absolute bottom-16 left-10 float-bg float-bg-delay-2">🥇</span>
+    <span class="absolute bottom-24 right-6 float-bg float-bg-delay-3">❤️</span>
+    <span class="absolute top-1/2 left-4 float-bg float-bg-delay-2">✨</span>
+    <span class="absolute top-1/3 right-4 float-bg float-bg-delay-1">🔥</span>
+  </div>
+
+  <!-- Container Utama -->
+  <main class="relative z-10 w-full max-w-md mx-auto">
+
+    <!-- Indikator Progres Titik (Step 1 - 5) -->
+    <div class="flex items-center justify-center gap-2.5 mb-5" aria-label="Progres Halaman">
+      <div id="dot-0" class="w-8 h-2.5 rounded-full bg-orange-600 transition-all duration-300 shadow-sm"></div>
+      <div id="dot-1" class="w-2.5 h-2.5 rounded-full bg-orange-200 transition-all duration-300"></div>
+      <div id="dot-2" class="w-2.5 h-2.5 rounded-full bg-orange-200 transition-all duration-300"></div>
+      <div id="dot-3" class="w-2.5 h-2.5 rounded-full bg-orange-200 transition-all duration-300"></div>
+      <div id="dot-4" class="w-2.5 h-2.5 rounded-full bg-orange-200 transition-all duration-300"></div>
+    </div>
+
+    <!-- Kartu Utama -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-[0_20px_50px_-15px_rgba(234,88,12,0.2)] border-2 border-orange-100 p-6 sm:p-8 relative overflow-hidden">
+      
+      <!-- Aksen pita emas kecil di sudut atas -->
+      <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-amber-400 via-orange-500 to-red-500"></div>
+
+      <!-- ==================== SLIDE 1: INTRO ==================== -->
+      <section id="slide-0" class="slide active visible text-center">
+        <div class="inline-flex items-center gap-1.5 bg-red-50 text-red-600 text-xs font-bold px-3 py-1 rounded-full mb-4 border border-red-100">
+          <span>🚨</span> BREAKING NEWS ARENA
+        </div>
+
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-gray-800 leading-tight mb-3">
+          PERHATIAN!<br />
+          <span class="text-orange-600">PENDUKUNG RESMI</span> TIBA 🚨
+        </h1>
+
+        <!-- Karakter Silat Lucu Bergoyang -->
+        <div class="my-6 flex items-center justify-center">
+          <div class="relative bg-amber-50 w-32 h-32 rounded-full flex items-center justify-center border-4 border-amber-200 shadow-inner">
+            <span class="text-7xl animate-silat">🥋</span>
+            <span class="absolute -top-2 -right-2 text-3xl animate-bounce">💪</span>
+            <span class="absolute -bottom-1 -left-2 text-3xl">❤️</span>
+          </div>
+        </div>
+
+        <p class="text-gray-600 text-sm sm:text-base mb-7 leading-relaxed">
+          Morning sayangg ❤️❤️❤️! Sebelum turun ke gelanggang dan menang, buka dulu ini yaaa sayangg!!!
+        </p>
+
+        <button onclick="goToSlide(1)" class="w-full btn-pulse bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-display font-semibold text-base sm:text-lg py-3.5 px-6 rounded-2xl transition active:scale-95 cursor-pointer">
+          Siap Membantai?<br class="sm:hidden" />
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 2: TIPS JURUS RAHASIA ==================== -->
+      <section id="slide-1" class="slide">
+        <div class="text-center mb-5">
+          <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+            📜 KITAB JURUS RAHASIA
+          </span>
+          <h2 class="font-display text-2xl font-bold text-gray-800">
+            Pengingat Sebelum Tanding!
+          </h2>
+          <p class="text-xs text-gray-500 mt-1">Wajib dihafal (gak dihafal juga gapapa sih hhe😂😂😂)</p>
+        </div>
+
+        <!-- Daftar Tips Staggered Pop-In -->
+        <div id="tipsContainer" class="space-y-3 mb-7">
+          <div class="tip-item bg-orange-50 border border-orange-100 rounded-2xl p-3.5 flex items-start gap-3">
+            <span class="bg-orange-500 text-white font-display font-bold w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-sm shadow-sm">1</span>
+            <p class="text-gray-700 text-sm leading-snug pt-0.5">
+              Jangan lupa <strong class="text-orange-700">kuda kuda</strong>... bukan hewan lho ya! 🐴
+            </p>
+          </div>
+
+          <div class="tip-item bg-red-50 border border-red-100 rounded-2xl p-3.5 flex items-start gap-3">
+            <span class="bg-red-500 text-white font-display font-bold w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-sm shadow-sm">2</span>
+            <p class="text-gray-700 text-sm leading-snug pt-0.5">
+              Tetep, <strong class="text-red-700">Semangat</strong> Jangan lemes yaaa, dan makan makanan akuu 🗣️
+            </p>
+          </div>
+
+          <div class="tip-item bg-amber-50 border border-amber-100 rounded-2xl p-3.5 flex items-start gap-3">
+            <span class="bg-amber-500 text-white font-display font-bold w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-sm shadow-sm">3</span>
+            <p class="text-gray-700 text-sm leading-snug pt-0.5">
+              Fokus sama wasit &amp; lawan, jangan sampe <strong class="text-amber-700">hilang fokus yaaa sayangg</strong>. 👀
+            </p>
+          </div>
+
+          <div class="tip-item bg-rose-50 border border-rose-100 rounded-2xl p-3.5 flex items-start gap-3">
+            <span class="bg-rose-500 text-white font-display font-bold w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-sm shadow-sm">4</span>
+            <p class="text-gray-700 text-sm leading-snug pt-0.5">
+              Ingat: kalah menang urusan belakangan, yang penting <strong class="text-rose-700">foto keren buat Story!</strong> 📸
+            </p>
+          </div>
+        </div>
+
+        <button id="slide2NextBtn" onclick="goToSlide(2)" class="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-display font-semibold text-base py-3.5 px-6 rounded-2xl shadow-lg shadow-orange-200 transition active:scale-95 cursor-pointer">
+          Siap! Lanjut Jurus Berikutnya ➡️
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 3: TOMBOL INTERAKTIF LUCU ==================== -->
+      <section id="slide-2" class="slide text-center">
+        <span class="inline-block bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full mb-3">
+          ⚡ UJIAN MENTAL
+        </span>
+
+        <div class="text-6xl my-3 animate-bounce">🤨</div>
+
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-gray-800 leading-snug mb-2">
+          Udah siap bikin lawan <span class="text-red-600">ketar-ketir?</span>
+        </h2>
+        <p class="text-sm text-gray-500 mb-6">
+          Pilih jawaban yang paling jujur ya! (Awas tombolnya agak nackhal 😜)
+        </p>
+
+        <!-- Area Tombol Interaktif -->
+        <div id="dodgeArea" class="relative h-44 w-full bg-orange-50/70 rounded-2xl border-2 border-dashed border-orange-200 flex flex-col items-center justify-center gap-4 p-4 overflow-hidden">
+          <button onclick="goToSlide(3)" class="relative z-20 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-display font-bold text-lg py-3.5 px-7 rounded-2xl shadow-lg shadow-orange-300 transition active:scale-95 cursor-pointer">
+            SIAP BANGET! 🔥
+          </button>
+
+          <button id="runawayBtn" class="relative z-10 bg-white border-2 border-gray-300 text-gray-600 font-semibold text-sm py-2.5 px-5 rounded-xl shadow-sm cursor-pointer">
+            Gugup dikit... 🥺
+          </button>
+        </div>
+
+        <p id="dodgeJoke" class="text-xs font-semibold text-orange-600 mt-3 min-h-[1.25rem] transition-opacity">
+          &nbsp;
+        </p>
+      </section>
+
+      <!-- ==================== SLIDE 4: BUFF KEKUATAN CINTA ==================== -->
+      <section id="slide-3" class="slide text-center">
+        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-3">
+          🔋 MENGISI TENAGA DALAM
+        </span>
+
+        <h2 class="font-display text-2xl font-bold text-gray-800 mb-2">
+          Buff Kekuatan Cinta!
+        </h2>
+        <p class="text-sm text-gray-500 mb-6">
+          Tunggu sebentar, lagi transfer aura juara aku ke kamu...
+        </p>
+
+        <!-- Ikon Tengah yang Berdenyut -->
+        <div class="my-5 flex justify-center">
+          <div id="powerEmojiBox" class="w-28 h-28 rounded-full bg-gradient-to-br from-amber-100 to-orange-100 border-4 border-amber-300 flex items-center justify-center text-6xl shadow-md transition-transform duration-300">
+            <span id="powerEmoji">⚡</span>
+          </div>
+        </div>
+
+        <!-- Meteran Progress Bar -->
+        <div class="mb-3">
+          <div class="flex justify-between text-xs font-bold text-gray-600 mb-1.5 px-1">
+            <span>Power Level</span>
+            <span id="powerPercent" class="text-orange-600 text-sm">0%</span>
+          </div>
+          <div class="w-full h-6 bg-orange-100 rounded-full p-1 shadow-inner overflow-hidden">
+            <div id="powerBar" class="power-bar-fill h-full rounded-full" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Pesan Kocak Bergantian -->
+        <p id="powerStatus" class="text-sm font-semibold text-orange-700 min-h-[2.5rem] flex items-center justify-center mt-3 bg-orange-50 rounded-xl px-3 py-2 border border-orange-100">
+          Menyiapkan pemanasan...
+        </p>
+
+        <!-- Tombol Lanjut (Muncul setelah 100%) -->
+        <button id="slide4NextBtn" onclick="goToSlide(4)" class="hidden w-full mt-5 btn-pulse bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white font-display font-bold text-base py-3.5 px-6 rounded-2xl transition active:scale-95 cursor-pointer">
+          POWER PENUH! Buka Pesan Terakhir 🎁
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 5: PESAN PENUTUP ==================== -->
+      <section id="slide-4" class="slide text-center">
+        <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-bold px-3.5 py-1 rounded-full mb-4">
+          <span>🥇</span> JUARA DI HATI
+        </div>
+
+        <div class="text-6xl mb-4 animate-silat">🥊❤️</div>
+
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-gray-800 leading-tight mb-4">
+          Semangat ya <span class="text-orange-600">Sayanggkuu ❤️❤️❤️!</span>
+        </h2>
+
+        <div class="bg-gradient-to-br from-orange-50 via-amber-50 to-rose-50 border-2 border-orange-200 rounded-2xl p-5 mb-6 text-gray-700 text-sm sm:text-base leading-relaxed shadow-inner">
+          <p class="font-medium">
+            “Apapun hasilnya nanti, kamu tetap <strong class="text-red-600">juara 1 di hatiku</strong>.
+          </p>
+          <p class="mt-3 font-semibold text-orange-700">
+            Selesai lomba kabarin aku yaa sayanggkuuuu 😘😘😘”
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <button onclick="fireMegaConfetti()" class="w-full btn-pulse bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-display font-bold text-base py-3.5 px-6 rounded-2xl transition active:scale-95 cursor-pointer">
+            Kirim Semangat Lagi! 😘🎉
+          </button>
+
+          <button onclick="restartAll()" class="w-full bg-white hover:bg-orange-50 text-orange-600 border-2 border-orange-200 font-display font-semibold text-sm py-3 px-6 rounded-2xl transition active:scale-95 cursor-pointer">
+            🔄 Ulang dari Awal
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer Kecil -->
+    <p class="text-center text-xs text-orange-800/60 mt-5 font-medium">
+      Dibuat dengan penuh cinta &amp; doa buat kesayangankuuu selalu menyertai ✨
+    </p>
+  </main>
+
+  <script>
+    // ==================== NAVIGASI SLIDE ====================
+    let currentSlide = 0;
+    const totalSlides = 5;
+    let powerTimer = null;
+
+    function goToSlide(index) {
+      const oldSlide = document.getElementById(`slide-${currentSlide}`);
+      const newSlide = document.getElementById(`slide-${index}`);
+
+      // Fade out slide lama
+      oldSlide.classList.remove('visible');
+      setTimeout(() => {
+        oldSlide.classList.remove('active');
+        
+        // Update indikator titik di atas
+        for (let i = 0; i < totalSlides; i++) {
+          const dot = document.getElementById(`dot-${i}`);
+          if (i === index) {
+            dot.className = 'w-8 h-2.5 rounded-full bg-orange-600 transition-all duration-300 shadow-sm';
+          } else if (i < index) {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 transition-all duration-300';
+          } else {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-orange-200 transition-all duration-300';
+          }
+        }
+
+        // Tampilkan slide baru
+        newSlide.classList.add('active');
+        // Trigger reflow agar animasi CSS jalan mulus
+        void newSlide.offsetWidth;
+        newSlide.classList.add('visible');
+        currentSlide = index;
+
+        // Jalankan animasi khusus per slide
+        if (index === 1) triggerTipsAnimation();
+        if (index === 3) startPowerMeter();
+        if (index === 4) fireMegaConfetti();
+      }, 280);
+    }
+
+    function restartAll() {
+      // Reset runaway button position
+      const runawayBtn = document.getElementById('runawayBtn');
+      runawayBtn.style.position = 'relative';
+      runawayBtn.style.left = 'auto';
+      runawayBtn.style.top = 'auto';
+      runawayBtn.style.transform = 'none';
+      document.getElementById('dodgeJoke').innerHTML = '&nbsp;';
+      dodgeCount = 0;
+
+      // Reset power meter
+      if (powerTimer) clearInterval(powerTimer);
+      document.getElementById('slide4NextBtn').classList.add('hidden');
+      document.getElementById('powerBar').style.width = '0%';
+      document.getElementById('powerPercent').textContent = '0%';
+
+      goToSlide(0);
+    }
+
+    // ==================== SLIDE 2: TIPS STAGGERED POP-IN ====================
+    function triggerTipsAnimation() {
+      const items = document.querySelectorAll('#tipsContainer .tip-item');
+      items.forEach(item => item.classList.remove('show'));
+
+      items.forEach((item, idx) => {
+        setTimeout(() => {
+          item.classList.add('show');
+        }, 250 + idx * 550);
+      });
+    }
+
+    // ==================== SLIDE 3: TOMBOL LARI-LARI LUCU ====================
+    const runawayBtn = document.getElementById('runawayBtn');
+    const dodgeArea = document.getElementById('dodgeArea');
+    const dodgeJoke = document.getElementById('dodgeJoke');
+    let dodgeCount = 0;
+
+    const jokeTexts = [
+      "Eits, gak boleh gugup! 😜",
+      "Ayo pencet yang SIAP BANGET dong! 🔥",
+      "Yah meleset lagi, tombolnya kabur 🏃‍♂️💨",
+      "Udah gak usah malu-malu, kamu pasti bisa! 💪",
+      "Nyerah aja klik yang oranye hehe 😆"
+    ];
+
+    function moveRunawayButton(e) {
+      if (e) e.preventDefault();
+      dodgeCount++;
+
+      const areaRect = dodgeArea.getBoundingClientRect();
+      const btnRect = runawayBtn.getBoundingClientRect();
+
+      const maxX = Math.max(10, areaRect.width - btnRect.width - 16);
+      const maxY = Math.max(10, areaRect.height - btnRect.height - 16);
+
+      const randomX = Math.floor(Math.random() * maxX) + 8;
+      const randomY = Math.floor(Math.random() * maxY) + 8;
+
+      runawayBtn.style.position = 'absolute';
+      runawayBtn.style.left = `${randomX}px`;
+      runawayBtn.style.top = `${randomY}px`;
+      runawayBtn.style.transform = `rotate(${(Math.random() * 24 - 12).toFixed(0)}deg)`;
+
+      dodgeJoke.textContent = jokeTexts[Math.min(dodgeCount - 1, jokeTexts.length - 1)];
+    }
+
+    runawayBtn.addEventListener('mouseenter', moveRunawayButton);
+    runawayBtn.addEventListener('touchstart', moveRunawayButton, { passive: false });
+    runawayBtn.addEventListener('click', moveRunawayButton);
+
+    // ==================== SLIDE 4: METERAN POWER LEVEL ====================
+    function startPowerMeter() {
+      if (powerTimer) clearInterval(powerTimer);
+
+      const bar = document.getElementById('powerBar');
+      const percentText = document.getElementById('powerPercent');
+      const statusText = document.getElementById('powerStatus');
+      const powerEmoji = document.getElementById('powerEmoji');
+      const powerBox = document.getElementById('powerEmojiBox');
+      const nextBtn = document.getElementById('slide4NextBtn');
+
+      let progress = 0;
+      nextBtn.classList.add('hidden');
+      bar.style.width = '0%';
+      percentText.textContent = '0%';
+      powerEmoji.textContent = '😘⚡';
+
+      powerTimer = setInterval(() => {
+        progress += Math.floor(Math.random() * 5) + 3;
+        if (progress > 100) progress = 100;
+
+        bar.style.width = `${progress}%`;
+        percentText.textContent = `${progress}%`;
+
+        if (progress < 30) {
+          statusText.textContent = "Nambah tenaga dari doa... 🙏✨";
+          powerEmoji.textContent = "🙏";
+        } else if (progress < 65) {
+          statusText.textContent = "Nambah 999+ aura bintang utama... 🌟";
+          powerEmoji.textContent = "🌟";
+        } else if (progress < 99) {
+          statusText.textContent = "Bonus kekuatan sayang & rindu... ❤️🔥";
+          powerEmoji.textContent = "🔥";
+        } else {
+          statusText.textContent = "BOOM! POWER MAKSIMAL 100%! SIAP MENANG! 🥇🎉";
+          powerEmoji.textContent = "🥇";
+          powerBox.style.transform = "scale(1.12)";
+          setTimeout(() => powerBox.style.transform = "scale(1)", 300);
+
+          clearInterval(powerTimer);
+          fireMegaConfetti();
+          nextBtn.classList.remove('hidden');
+        }
+      }, 150);
+    }
+
+    // ==================== CONFETTI & EMOJI RAIN (PURE JS CANVAS) ====================
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const colors = ['#EA580C', '#F59E0B', '#DC2626', '#FCD34D', '#FB7185', '#FFFFFF'];
+    const emojis = ['❤️', '🥇', '🥊', '🎉', '✨'];
+
+    function fireMegaConfetti() {
+      const count = 90;
+      for (let i = 0; i < count; i++) {
+        const isEmoji = Math.random() < 0.25;
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 150,
+          vx: (Math.random() - 0.5) * 6,
+          vy: 3 + Math.random() * 5,
+          size: isEmoji ? 20 + Math.random() * 10 : 7 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          emoji: emojis[Math.floor(Math.random() * emojis.length)],
+          isEmoji,
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+
+      if (!animationId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08; // gravitasi halus
+        p.rotation += p.rotSpeed;
+
+        if (p.y > canvas.height - 80) {
+          p.opacity -= 0.02;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.opacity);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+
+        if (p.isEmoji) {
+          ctx.font = `${p.size}px serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.emoji, 0, 0);
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        }
+
+        ctx.restore();
+
+        if (p.opacity <= 0 || p.y > canvas.height + 40) {
+          particles.splice(i, 1);
+        }
+      }
+
+      if (particles.length > 0) {
+        animationId = requestAnimationFrame(animateConfetti);
+      } else {
+        animationId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+  </script>
+</body>
+</html>
